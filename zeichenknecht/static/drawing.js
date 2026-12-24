@@ -61,7 +61,7 @@ function upload(list) {
       bar.value = 0;
       go("drawing");
       x.open("POST", "/api/files?name=" + encodeURIComponent(f.name));
-      x.setRequestHeader("X-PlotPi", "1");
+      x.setRequestHeader("X-Zeichenknecht", "1");
       x.upload.onprogress = (e) => bar.value = e.loaded / e.total * 100;
       x.onload = () => {
         let r = {};

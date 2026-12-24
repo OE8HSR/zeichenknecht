@@ -63,7 +63,7 @@ function status() {
   if (S.gone || !S.config) return;
   const s = S.st, j = s.job;
   showHeader(s, j);
-  document.title = j ? showJob(s, j) : "PlotPi";
+  document.title = j ? showJob(s, j) : "Zeichenknecht";
   showNotice(s, j);
   if (lastMessage !== null && s.msg && tm(s.msg) !== lastMessage) toast(tm(s.msg));
   if (s.msg !== undefined) lastMessage = tm(s.msg);
@@ -234,11 +234,12 @@ $("#pause").onclick = () => cmd("pause");
 $("#resume").onclick = () => cmd("resume");
 $("#stop").onclick = () => cmd("stop");
 $("#cancel").onclick = async () => {
-  const j = S.st.job, how = j && await choose(t("live.ask_cancel"), [
-    [t("live.cancel_keep"), "keep"],
-    [t("live.cancel_discard"), "discard"],
-    [t("live.cancel_no"), null],
-  ]);
+  const j = S.st.job,
+    how = j && await choose(t("live.ask_cancel"), [
+      [t("live.cancel_keep"), "keep"],
+      [t("live.cancel_discard"), "discard"],
+      [t("live.cancel_no"), null],
+    ]);
   if (!how || !await cmd("cancel") || how === "keep") return;
   /* forget the progress as soon as the carriage is back in the corner */
   const g = S.cur && S.cur.id === j.file && groups().find((g) => g.ls.some((l) => l.id === j.layer));

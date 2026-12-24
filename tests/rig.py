@@ -15,7 +15,7 @@ from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SRC = os.path.join(ROOT, "plotpi")
+SRC = os.path.join(ROOT, "zeichenknecht")
 EXAMPLES = os.path.join(ROOT, "examples")
 sys.path.insert(0, SRC)
 
@@ -32,7 +32,7 @@ def stop_all():
 
 
 def folder():
-    d = tempfile.mkdtemp(prefix="plotpi-")
+    d = tempfile.mkdtemp(prefix="zk-")
     atexit.register(shutil.rmtree, d, ignore_errors=True)
     return d
 
@@ -73,7 +73,7 @@ class Rig:
 
     def start_motor(self, program=SRC + "/motor.py"):
         with open(self.data + "/motor.log", "ab") as log:
-            self.motor = start("-u", program, self.data, output=log, PLOTPI_PORT=self.link)
+            self.motor = start("-u", program, self.data, output=log, ZEICHENKNECHT_PORT=self.link)
         self.wait(lambda s: s["connected"], 15)
 
     def kill(self, p):

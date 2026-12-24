@@ -91,7 +91,7 @@ async function api(path, method = "GET", body) {
     const r = await fetch("/api/" + path, {
       method,
       signal: c.signal,
-      headers: method === "GET" ? {} : { "X-PlotPi": "1", "Content-Type": "application/json" },
+      headers: method === "GET" ? {} : { "X-Zeichenknecht": "1", "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const j = await r.json();

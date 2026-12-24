@@ -33,7 +33,7 @@ Für den ersten Versuch eignet sich das Beispiel `three-colors.svg` im Ordner `e
 Wähle eine SVG-Datei oder zieh sie auf die Seite. Sie bleibt auf dem Pi, bis du sie löschst.
 
 - Gezeichnet werden nur Linien. Von gefüllten Flächen wird der Umriss gezeichnet.
-- Text musst du vorher in Pfade umwandeln, in Inkscape mit „Pfad > Objekt in Pfad umwandeln“. PlotPi sagt dir, wenn eine Datei Text enthält.
+- Text musst du vorher in Pfade umwandeln, in Inkscape mit „Pfad > Objekt in Pfad umwandeln“. Zeichenknecht sagt dir, wenn eine Datei Text enthält.
 - Bilder (Fotos) in der SVG-Datei lassen sich nicht zeichnen.
 
 Rechts siehst du jeden Weg. Mit ▶ spielst du den Plot als Simulation ab, die Zeit daneben ist die echte Dauer. Stell den Regler auf eine Stelle und drück „Ab hier plotten“, um mittendrin zu beginnen.
@@ -44,7 +44,7 @@ Rechts siehst du jeden Weg. Mit ▶ spielst du den Plot als Simulation ab, die Z
 
 Wähle das Format. Du siehst nur Formate, die in dein Modell passen. Das Bild zeigt, wie das Blatt in den Plotter gehört: Der rote Punkt ist die Ecke unter dem Stift, wenn der Wagen in seiner Ecke steht.
 
-**Passt das Blatt nur quer, zum Beispiel A3 hoch in einen A3-Plotter, kommt die Oberkante nach links.** Auch das zeigt das Bild, PlotPi dreht die Zeichnung von selbst.
+**Passt das Blatt nur quer, zum Beispiel A3 hoch in einen A3-Plotter, kommt die Oberkante nach links.** Auch das zeigt das Bild, Zeichenknecht dreht die Zeichnung von selbst.
 
 Darunter stellst du Rand, Größe, Lage und Drehung ein. „Wege sortieren“ spart Leerfahrten, „Lücken verbinden“ spart Stifthübe.
 

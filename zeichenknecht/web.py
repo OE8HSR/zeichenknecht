@@ -20,16 +20,16 @@ import planner
 from messages import Fault, msg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/plotpi-data"))
+DATA = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/zeichenknecht-data"))
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 80
-SAXI_PORT = int(os.environ.get("PLOTPI_SAXI_PORT", 8080))
+SAXI_PORT = int(os.environ.get("ZEICHENKNECHT_SAXI_PORT", 8080))
 FALLBACK_PORT = 8080       # used when port 80 is not allowed
-SYSTEMCTL = os.environ.get("PLOTPI_SYSTEMCTL", "sudo -n systemctl").split()
-UNITS = os.environ.get("PLOTPI_UNITS", "/etc/systemd/system")
-DRYRUN = bool(os.environ.get("PLOTPI_DRYRUN"))
+SYSTEMCTL = os.environ.get("ZEICHENKNECHT_SYSTEMCTL", "sudo -n systemctl").split()
+UNITS = os.environ.get("ZEICHENKNECHT_UNITS", "/etc/systemd/system")
+DRYRUN = bool(os.environ.get("ZEICHENKNECHT_DRYRUN"))
 # Names this page may be opened with. Protects against foreign websites that point their name to the Pi.
 HOSTS = re.compile(r"[\d.]+|\[[0-9a-f:.]+\]|[\w-]+(\.(local|lan|home|internal|localdomain|home\.arpa|fritz\.box))?")
-EXTRA_HOSTS = os.environ.get("PLOTPI_HOSTS", "").lower().split()
+EXTRA_HOSTS = os.environ.get("ZEICHENKNECHT_HOSTS", "").lower().split()
 FILES = os.path.join(DATA, "files")
 MAX_UPLOAD = 300 * 1024 * 1024
 VERSION = "1.0.0"
@@ -335,7 +335,7 @@ def unit(*a):
 
 
 def saxi_installed():
-    return os.path.exists(os.path.join(UNITS, "plotpi-saxi.service"))
+    return os.path.exists(os.path.join(UNITS, "zeichenknecht-saxi.service"))
 
 
 def saxi_state():
@@ -345,7 +345,7 @@ def saxi_state():
     if time.monotonic() - SAXI["t"] > 1.5:
         v = "off"
         try:
-            if unit("is-active", "plotpi-saxi").stdout.strip() in ("active", "activating"):
+            if unit("is-active", "zeichenknecht-saxi").stdout.strip() in ("active", "activating"):
                 v = "starting"
                 with socket.create_connection(("localhost", SAXI_PORT), 1):
                     v = "on"
@@ -370,7 +370,7 @@ def saxi(b):
             m = motor("motorsOff")
             if not m["ok"]:
                 raise Relay(m["error"])
-        r = unit("start", "plotpi-saxi")
+        r = unit("start", "zeichenknecht-saxi")
     elif b["action"] == "off":
         if not b.get("force"):
             try:
@@ -379,8 +379,8 @@ def saxi(b):
                         raise Bad("saxi.plotting", 409)
             except (OSError, ValueError):
                 pass
-        unit("stop", "plotpi-saxi")
-        r = unit("start", "plotpi-motor")
+        unit("stop", "zeichenknecht-saxi")
+        r = unit("start", "zeichenknecht-motor")
     else:
         raise Bad("error.unknown_command")
     if r.returncode:
@@ -451,7 +451,7 @@ def get_config():
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version, sys_version = "PlotPi", ""
+    server_version, sys_version = "Zeichenknecht", ""
     timeout = 60
 
     def log_message(self, *a):
@@ -480,7 +480,7 @@ class Handler(BaseHTTPRequestHandler):
             host = re.sub(r":\d+$", "", (self.headers.get("Host") or "").lower())
             if not HOSTS.fullmatch(host) and host not in EXTRA_HOSTS:
                 raise Bad("error.unknown_host", 403)
-            if method != "GET" and self.headers.get("X-PlotPi") != "1":
+            if method != "GET" and self.headers.get("X-Zeichenknecht") != "1":
                 self.close_connection = True      # protects against requests from foreign websites
                 raise Bad("error.not_allowed", 403)
             u = urlsplit(self.path)
@@ -659,5 +659,5 @@ if __name__ == "__main__":
         print(f"Port {PORT} is not allowed, using {FALLBACK_PORT} instead.", flush=True)
         PORT = FALLBACK_PORT
         srv = Server(("", PORT), Handler)
-    print(f"PlotPi {VERSION} is listening on port {PORT}", flush=True)
+    print(f"Zeichenknecht {VERSION} is listening on port {PORT}", flush=True)
     srv.serve_forever()

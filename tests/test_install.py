@@ -47,8 +47,8 @@ def read(path):
 def run(name, *args):
     """Exit code, output, and what systemctl was asked to do."""
     open(T + "/calls", "w").close()
-    env = {**os.environ, "PATH": f"{BIN}:{os.environ['PATH']}", "PLOTPI_UNITS": UNITS, "PLOTPI_SUDOERS": SUDOERS,
-           "PLOTPI_DATA": DATA}
+    env = {**os.environ, "PATH": f"{BIN}:{os.environ['PATH']}", "ZEICHENKNECHT_UNITS": UNITS, "ZEICHENKNECHT_SUDOERS": SUDOERS,
+           "ZEICHENKNECHT_DATA": DATA}
     r = subprocess.run(["bash", f"{T}/{name}", *args], capture_output=True, text=True, env=env, timeout=60)
     return r.returncode, r.stdout + r.stderr, read(T + "/calls")
 
@@ -80,26 +80,26 @@ check("help", "--saxi" in run("install.sh", "--help")[1])
 
 code, out, calls = run("install.sh", "--port", PORT)
 check("installs", code == 0, out if code else "")
-check("two services", sorted(os.listdir(UNITS)) == ["plotpi-motor.service", "plotpi-web.service"])
-web, motor = read(UNITS + "/plotpi-web.service"), read(UNITS + "/plotpi-motor.service")
+check("two services", sorted(os.listdir(UNITS)) == ["zeichenknecht-motor.service", "zeichenknecht-web.service"])
+web, motor = read(UNITS + "/zeichenknecht-web.service"), read(UNITS + "/zeichenknecht-motor.service")
 check("web service", f'web.py" "{DATA}" {PORT}\n' in web and "CAP_NET_BIND_SERVICE" in web)
 check("motor service", f'motor.py" "{DATA}"\n' in motor and "SupplementaryGroups=dialout" in motor)
-rule = read(SUDOERS + "/plotpi")
+rule = read(SUDOERS + "/zeichenknecht")
 check("rule allows only shutting down", rule.count(BIN + "/systemctl") == 2 and "saxi" not in rule, rule.strip())
-check("services are enabled and started", "enable -q plotpi-motor plotpi-web" in calls
-      and "restart plotpi-motor plotpi-web" in calls)
+check("services are enabled and started", "enable -q zeichenknecht-motor zeichenknecht-web" in calls
+      and "restart zeichenknecht-motor zeichenknecht-web" in calls)
 check("shows the addresses", f"http://mypi.local:{PORT}" in out and f"http://10.0.0.7:{PORT}" in out and "fe80" not in out)
 before = [web, motor, rule]
 code, out, calls = run("install.sh", "--port", PORT)
-after = [read(UNITS + "/plotpi-web.service"), read(UNITS + "/plotpi-motor.service"), read(SUDOERS + "/plotpi")]
+after = [read(UNITS + "/zeichenknecht-web.service"), read(UNITS + "/zeichenknecht-motor.service"), read(SUDOERS + "/zeichenknecht")]
 check("a second time changes nothing", code == 0 and before == after)
 code, out, calls = run("install.sh", "--port", PORT, "--saxi", BIN + "/saxi")
-saxi = read(UNITS + "/plotpi-saxi.service")
-check("with saxi", code == 0 and "Conflicts=plotpi-motor.service" in saxi and f'ExecStart="{BIN}/saxi" --port 8080' in saxi)
-check("saxi does not start by itself", "WantedBy" not in saxi and "\nstart plotpi-saxi" not in calls)
-check("rule for switching", read(SUDOERS + "/plotpi").count(BIN + "/systemctl") == 5)
+saxi = read(UNITS + "/zeichenknecht-saxi.service")
+check("with saxi", code == 0 and "Conflicts=zeichenknecht-motor.service" in saxi and f'ExecStart="{BIN}/saxi" --port 8080' in saxi)
+check("saxi does not start by itself", "WantedBy" not in saxi and "\nstart zeichenknecht-saxi" not in calls)
+check("rule for switching", read(SUDOERS + "/zeichenknecht").count(BIN + "/systemctl") == 5)
 code, out, calls = run("install.sh", "--port", PORT)
-check("saxi stays after an update", code == 0 and read(SUDOERS + "/plotpi").count(BIN + "/systemctl") == 5)
+check("saxi stays after an update", code == 0 and read(SUDOERS + "/zeichenknecht").count(BIN + "/systemctl") == 5)
 
 page["answer"] = b'{"job": {"file": "x"}}'
 code, out, calls = run("uninstall.sh")

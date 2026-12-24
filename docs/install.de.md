@@ -34,24 +34,24 @@ ssh BENUTZER@plotter.local
 
 Bestätige die Frage mit `yes` und gib das Passwort ein. Beim Tippen siehst du nichts.
 
-## 3. PlotPi installieren
+## 3. Zeichenknecht installieren
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
 ```
 
 ```bash
-git clone https://github.com/OE8HSR/plotpi.git
+git clone https://github.com/OE8HSR/zeichenknecht.git
 ```
 
 ```bash
-cd plotpi && ./install.sh
+cd zeichenknecht && ./install.sh
 ```
 
 Am Ende zeigt das Skript die Adresse der Seite, zum Beispiel:
 
 ```
-PlotPi is running. Open one of these addresses in a browser in your home network:
+Zeichenknecht is running. Open one of these addresses in a browser in your home network:
   http://plotter.local
   http://192.0.2.10
 ```
@@ -62,7 +62,7 @@ Funktioniert der Name nicht (manche Android-Handys und Router), nimm die Adresse
 
 1. Verbinde den AxiDraw per USB mit dem Pi und steck sein Netzteil ein.
 2. Öffne die Seite. Oben links sollte „Bereit“ stehen.
-3. PlotPi fragt nach deinem **Modell**. Wähle es unter **Einstellungen**, davon hängt der Fahrbereich ab.
+3. Zeichenknecht fragt nach deinem **Modell**. Wähle es unter **Einstellungen**, davon hängt der Fahrbereich ab.
 4. Weiter geht es mit [dem ersten Plot](manual.de.md#der-erste-plot).
 
 ![Einstellungen](images/de/settings.webp)
@@ -79,14 +79,14 @@ Funktioniert der Name nicht (manche Android-Handys und Router), nimm die Adresse
 Beim Aktualisieren bleiben Zeichnungen und Einstellungen erhalten. Gib denselben `--port` an wie beim ersten Mal:
 
 ```bash
-cd ~/plotpi && git pull && ./install.sh
+cd ~/zeichenknecht && git pull && ./install.sh
 ```
 
 Während eines Plots verweigern die Skripte das Installieren, Aktualisieren und Entfernen.
 
 ## saxi als zweites Programm
 
-Ist [saxi](https://github.com/nornagon/saxi) schon installiert, kann PlotPi dorthin umschalten: Menü **⋯**, „Zu saxi wechseln“. Es kann immer nur ein Programm den Plotter steuern, deshalb gibt PlotPi ihn frei, solange saxi auf Port 8080 läuft. Danach die Grundstellung neu setzen.
+Ist [saxi](https://github.com/nornagon/saxi) schon installiert, kann Zeichenknecht dorthin umschalten: Menü **⋯**, „Zu saxi wechseln“. Es kann immer nur ein Programm den Plotter steuern, deshalb gibt Zeichenknecht ihn frei, solange saxi auf Port 8080 läuft. Danach die Grundstellung neu setzen.
 
 ```bash
 ./install.sh --saxi "$(command -v saxi)"
@@ -97,9 +97,9 @@ Startet saxi bei dir schon von selbst, schalte das vorher ab, sonst wollen beide
 ## Was das Skript einrichtet
 
 - das Paket `python3-numpy`, falls es fehlt
-- die Dienste `plotpi-motor` und `plotpi-web`, die mit dem Pi starten und unter deinem Benutzer laufen, nicht als root
-- die Datei `/etc/sudoers.d/plotpi`, damit die Seite den Pi ausschalten und neu starten darf (und zu saxi umschalten), sonst nichts
-- den Ordner `~/plotpi-data` für Zeichnungen und Einstellungen
+- die Dienste `zeichenknecht-motor` und `zeichenknecht-web`, die mit dem Pi starten und unter deinem Benutzer laufen, nicht als root
+- die Datei `/etc/sudoers.d/zeichenknecht`, damit die Seite den Pi ausschalten und neu starten darf (und zu saxi umschalten), sonst nichts
+- den Ordner `~/zeichenknecht-data` für Zeichnungen und Einstellungen
 
 ## Wenn etwas nicht geht
 
@@ -114,5 +114,5 @@ Startet saxi bei dir schon von selbst, schalte das vorher ab, sonst wollen beide
 Was die Programme melden:
 
 ```bash
-journalctl -u plotpi-motor -u plotpi-web -n 50
+journalctl -u zeichenknecht-motor -u zeichenknecht-web -n 50
 ```

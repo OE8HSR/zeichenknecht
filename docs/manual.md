@@ -33,7 +33,7 @@ The example `three-colors.svg` in the folder `examples` is good for a first try.
 Choose an SVG file or drop it onto the page. It stays on the Pi until you delete it.
 
 - Only lines are drawn. Filled areas are drawn as an outline.
-- Text has to be converted to paths first, in Inkscape with "Path > Object to Path". PlotPi tells you if a file contains text.
+- Text has to be converted to paths first, in Inkscape with "Path > Object to Path". Zeichenknecht tells you if a file contains text.
 - Pictures (photos) inside the SVG cannot be drawn.
 
 On the right you see every path. With ▶ you play the plot as a simulation, the time next to it is the real duration. Move the slider to a point and press "Plot from here" to start in the middle.
@@ -44,7 +44,7 @@ On the right you see every path. With ▶ you play the plot as a simulation, the
 
 Choose the format. You only see formats that fit into your model. The picture shows how the paper goes into the plotter: the red dot is the corner under the pen while the carriage stands in its corner.
 
-**If the paper only fits sideways, for example A3 portrait in an A3 plotter, the top edge goes to the left.** The picture shows that too, PlotPi rotates the drawing by itself.
+**If the paper only fits sideways, for example A3 portrait in an A3 plotter, the top edge goes to the left.** The picture shows that too, Zeichenknecht rotates the drawing by itself.
 
 Below you set the margin, size, position and rotation. "Sort paths" saves travel, "Join gaps" saves pen lifts.
 

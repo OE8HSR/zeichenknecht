@@ -23,14 +23,14 @@ os.makedirs(D)
 with open(D + "/config.json", "w") as f:
     f.write("{}")
 rig = Rig(D, 20)
-start(SRC + "/web.py", D, str(PORT), PLOTPI_SYSTEMCTL=T + "/systemctl", PLOTPI_UNITS=T + "/units")
+start(SRC + "/web.py", D, str(PORT), ZEICHENKNECHT_SYSTEMCTL=T + "/systemctl", ZEICHENKNECHT_UNITS=T + "/units")
 
 
 def http(path, data=None, method=None, headers=None, api="/api/"):
     if data is not None and not isinstance(data, bytes):
         data = json.dumps(data).encode()
     r = urllib.request.Request(f"http://localhost:{PORT}{api}{path}", data=data, method=method,
-                               headers={"X-PlotPi": "1"} if headers is None else headers)
+                               headers={"X-Zeichenknecht": "1"} if headers is None else headers)
     try:
         with urllib.request.urlopen(r, timeout=30) as h:
             code, body = h.status, h.read()
@@ -112,7 +112,7 @@ check("status shows the plot", st["job"]["file"] == fid and st["job"]["layerName
 refused("settings are locked during a plot", http("config", {"model": "v3"}, "PUT"), 409, "motor.locked")
 refused("file is locked during a plot", http("files/" + fid, method="DELETE"), 409, "file.plotting")
 refused("no shutdown during a plot", http("system", {"action": "poweroff"}), 409, "error.plot_running")
-open(T + "/units/plotpi-saxi.service", "w").close()
+open(T + "/units/zeichenknecht-saxi.service", "w").close()
 refused("no saxi during a plot", http("saxi", {"action": "on"}), 409, "error.plot_running")
 http("cmd", {"cmd": "cancel"})
 rig.idle()
@@ -144,7 +144,7 @@ check("shut down", http("system", {"action": "poweroff"})[0] == 200)
 refused("unknown system command", http("system", {"action": "halt"}), 400, "error.unknown_command")
 with open(T + "/calls") as f:
     calls = [c for c in f.read().split("\n") if c and "is-active" not in c]
-check("only the expected system calls", calls == ["start plotpi-saxi", "stop plotpi-saxi", "start plotpi-motor", "poweroff"], str(calls))
+check("only the expected system calls", calls == ["start zeichenknecht-saxi", "stop zeichenknecht-saxi", "start zeichenknecht-motor", "poweroff"], str(calls))
 
 p = http("pens")[1]
 check("four pens without a name", [x["name"] for x in p["pens"]] == [""] * 4)

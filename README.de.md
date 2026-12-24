@@ -1,10 +1,10 @@
-# PlotPi
+# Zeichenknecht
 
 [English](README.md) · **Deutsch**
 
-Steuere einen AxiDraw-Stiftplotter mit jedem Browser in deinem Heimnetz. PlotPi läuft auf einem Raspberry Pi neben dem Plotter: SVG-Datei hochladen, Blatt und Stifte wählen, „Plotten“ drücken, Browser schließen. Der Plot läuft auf dem Pi weiter.
+Steuere einen AxiDraw-Stiftplotter mit jedem Browser in deinem Heimnetz. Zeichenknecht läuft auf einem Raspberry Pi neben dem Plotter: SVG-Datei hochladen, Blatt und Stifte wählen, „Plotten“ drücken, Browser schließen. Der Plot läuft auf dem Pi weiter. Der Knecht zeichnet, während du etwas anderes machst.
 
-![PlotPi während eines Plots](docs/images/de/plotting.webp)
+![Zeichenknecht während eines Plots](docs/images/de/plotting.webp)
 
 ## Was es kann
 
@@ -19,13 +19,13 @@ Steuere einen AxiDraw-Stiftplotter mit jedem Browser in deinem Heimnetz. PlotPi 
 
 | Handy | Tablet, dunkel |
 |---|---|
-| <img src="docs/images/de/phone.webp" width="230" alt="PlotPi am Handy"> | <img src="docs/images/tablet-dark.webp" width="560" alt="PlotPi am Tablet, dunkel"> |
+| <img src="docs/images/de/phone.webp" width="230" alt="Zeichenknecht am Handy"> | <img src="docs/images/tablet-dark.webp" width="560" alt="Zeichenknecht am Tablet, dunkel"> |
 
 ## Auf dem Raspberry Pi installieren
 
 ```bash
-git clone https://github.com/OE8HSR/plotpi.git
-cd plotpi
+git clone https://github.com/OE8HSR/zeichenknecht.git
+cd zeichenknecht
 ./install.sh
 ```
 
@@ -40,7 +40,7 @@ python3 -m venv .venv && .venv/bin/pip install numpy
 ./demo.sh
 ```
 
-Das startet PlotPi mit einem nachgebauten AxiDraw unter <http://localhost:8000> und lädt die Beispielzeichnungen. Mit `./demo.sh 8000 20` läuft alles 20-mal so schnell.
+Das startet Zeichenknecht mit einem nachgebauten AxiDraw unter <http://localhost:8000> und lädt die Beispielzeichnungen. Mit `./demo.sh 8000 20` läuft alles 20-mal so schnell.
 
 ## Bitte vorher lesen
 
@@ -55,11 +55,11 @@ Das startet PlotPi mit einem nachgebauten AxiDraw unter <http://localhost:8000> 
 
 | Datei | Aufgabe |
 |---|---|
-| `plotpi/web.py` | Webseite, Hochladen, Einstellungen. Darf jederzeit neu starten, ohne den Plot zu stören |
-| `plotpi/planner.py`, `svgread.py` | Machen aus einer SVG-Datei einen fertigen Fahrplan mit Tempo für jede Linie |
-| `plotpi/motor.py` | Spricht mit dem Plotter und fährt den Plan ab |
-| `plotpi/static/` | Die Seite selbst, einfaches JavaScript ohne Framework |
-| `plotpi/static/locales/` | Alle Texte, eine Datei je Sprache |
+| `zeichenknecht/web.py` | Webseite, Hochladen, Einstellungen. Darf jederzeit neu starten, ohne den Plot zu stören |
+| `zeichenknecht/planner.py`, `svgread.py` | Machen aus einer SVG-Datei einen fertigen Fahrplan mit Tempo für jede Linie |
+| `zeichenknecht/motor.py` | Spricht mit dem Plotter und fährt den Plan ab |
+| `zeichenknecht/static/` | Die Seite selbst, einfaches JavaScript ohne Framework |
+| `zeichenknecht/static/locales/` | Alle Texte, eine Datei je Sprache |
 
 ### Tests
 
@@ -68,25 +68,25 @@ Das startet PlotPi mit einem nachgebauten AxiDraw unter <http://localhost:8000> 
 .venv/bin/python tests/run.py
 ```
 
-Die Tests plotten auf einer nachgebauten Steuerplatine und vergleichen das Ergebnis mit der SVG-Datei: auf 0,12 mm genau, auch nach Pausen, Abstürzen und Stromausfällen, für jedes Modell. Auf GitHub wird PlotPi zusätzlich wirklich auf Ubuntu und Debian installiert.
+Die Tests plotten auf einer nachgebauten Steuerplatine und vergleichen das Ergebnis mit der SVG-Datei: auf 0,12 mm genau, auch nach Pausen, Abstürzen und Stromausfällen, für jedes Modell. Auf GitHub wird Zeichenknecht zusätzlich wirklich auf Ubuntu und Debian installiert.
 
 ### Weitere Sprache
 
-1. `plotpi/static/locales/en.json` zum Beispiel als `fr.json` kopieren und die Texte übersetzen.
-2. `fr` bei `LANGUAGES` in `plotpi/config.py` ergänzen und `fr: "fr-FR"` bei `LANGUAGE_TAG` in `plotpi/static/core.js`.
+1. `zeichenknecht/static/locales/en.json` zum Beispiel als `fr.json` kopieren und die Texte übersetzen.
+2. `fr` bei `LANGUAGES` in `zeichenknecht/config.py` ergänzen und `fr: "fr-FR"` bei `LANGUAGE_TAG` in `zeichenknecht/static/core.js`.
 3. `"language.fr": "Français"` in allen Sprachdateien ergänzen.
 4. `tests/run.py texts` meldet, wenn etwas fehlt.
 
 ## Andere Programme
 
-[saxi](https://github.com/nornagon/saxi) ist ein weiterer guter Weg, einen AxiDraw vom Browser aus zu steuern. Ist es installiert, kann PlotPi ihm den Plotter über das Menü übergeben, siehe [Installation](docs/install.de.md#saxi-als-zweites-programm).
+[saxi](https://github.com/nornagon/saxi) ist ein weiterer guter Weg, einen AxiDraw vom Browser aus zu steuern. Ist es installiert, kann Zeichenknecht ihm den Plotter über das Menü übergeben, siehe [Installation](docs/install.de.md#saxi-als-zweites-programm).
 
 ## Hinweise
 
 - **Mit KI geschrieben.** Programm, Tests und Anleitungen wurden mit einer KI geschrieben (Claude von Anthropic). Es kann Fehler geben, die noch niemand bemerkt hat.
 - **Auf eigene Gefahr.** Es gibt keine Garantie und keine Haftung, zum Beispiel für Schäden an Plotter, Stiften, Papier oder anderen Dingen. Die Einzelheiten stehen in der [Lizenz](LICENSE).
 - **In der Nähe bleiben.** Lass den Plotter nicht unbeaufsichtigt laufen und halte Finger, Haare und Kabel vom bewegten Arm fern. Im Notfall den Stecker des Plotters ziehen.
-- **Nicht vom Hersteller.** PlotPi ist ein unabhängiges, privates Projekt. Es wird vom Hersteller des AxiDraw weder gemacht noch geprüft oder unterstützt. AxiDraw ist eine Marke ihres Inhabers. Bitte wende dich bei Problemen mit PlotPi nicht an den Hersteller.
+- **Nicht vom Hersteller.** Zeichenknecht ist ein unabhängiges, privates Projekt. Es wird vom Hersteller des AxiDraw weder gemacht noch geprüft oder unterstützt. AxiDraw ist eine Marke ihres Inhabers. Bitte wende dich bei Problemen mit Zeichenknecht nicht an den Hersteller.
 - **Kein Anspruch auf Hilfe.** Das ist ein Hobbyprojekt. Fehlermeldungen sind unter Issues willkommen, aber es gibt vielleicht nicht immer eine Antwort oder eine Lösung.
 
 ## Lizenz

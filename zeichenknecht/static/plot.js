@@ -179,8 +179,14 @@ function plotPanel() {
     out.push(
       zeroPoint().cross
         ? hint(true, "plot.mark_done", t("plot.mark_done_more"), t("plot.redraw_mark"), () => drawMark(gs[0].pen), !can)
-        : hint(false, "plot.mark_first", t("plot.mark_first_more", { pen: penName(gs[0].pen) }), t("plot.draw_mark"), () =>
-          drawMark(gs[0].pen), !can),
+        : hint(
+          false,
+          "plot.mark_first",
+          t("plot.mark_first_more", { pen: penName(gs[0].pen) }),
+          t("plot.draw_mark"),
+          () => drawMark(gs[0].pen),
+          !can,
+        ),
     );
   }
   gs.forEach((g) => out.push(groupCard(g, gs, g === next, begun, can)));

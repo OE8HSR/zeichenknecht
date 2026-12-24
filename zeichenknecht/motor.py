@@ -861,7 +861,7 @@ class Motor:
 if __name__ == "__main__":
     sys.setswitchinterval(0.001)
     data = os.path.abspath(sys.argv[1])
-    m = Motor(data, os.environ.get("PLOTPI_PORT"))
+    m = Motor(data, os.environ.get("ZEICHENKNECHT_PORT"))
     threading.Thread(target=m.listen, args=(os.path.join(data, "motor.sock"),), daemon=True).start()
     threading.Thread(target=m.saver, daemon=True).start()
     m.loop()
