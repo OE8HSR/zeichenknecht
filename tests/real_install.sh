@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 step() { printf '\n==== %s\n' "$*"; }
 api() { curl -sf -m 30 -H 'X-PlotPi: 1' "http://localhost/api/$1" "${@:2}"; }
 value() { python3 -c "import json, sys; d = json.load(sys.stdin); print($1)"; }
-until_true() { for _ in $(seq 100); do [ "$(api "$1" | value "$2")" = True ] && return; sleep 0.3; done; api "$1"; return 1; }
+until_true() { for _ in $(seq 100); do [ "$(api "$1" | value "$2" 2> /dev/null)" = True ] && return; sleep 0.3; done; api "$1"; return 1; }
 trap 'sudo journalctl -u plotpi-motor -u plotpi-web -n 40 --no-pager || true' ERR
 
 step "install"
@@ -49,7 +49,7 @@ until_true files "any(f['id'] == '$FILE' for f in d)"
 
 step "only the expected commands work without a password"
 sudo grep -h NOPASSWD /etc/sudoers.d/plotpi
-sudo visudo -c
+sudo visudo -cf /etc/sudoers.d/plotpi
 
 step "uninstall"
 ./uninstall.sh

@@ -451,7 +451,7 @@ def main(svg, settings, out, cache):
     warn = list(d["warn"])
     if s["orient"] != "free":
         size = d["pts"].max(0) - d["pts"].min(0)
-        wide = (size[0] > size[1]) != (s["rotate"] % 180 == 90)
+        wide = bool(size[0] > size[1]) != (s["rotate"] % 180 == 90)
         wide = wide if s["orient"] == "auto" else s["orient"] == "landscape"
         s["paper"] = sorted(s["paper"], reverse=wide)
     W, H = s["paper"]
