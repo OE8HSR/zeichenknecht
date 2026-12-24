@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+  <title>PlotPi</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- Texts are not written here: data-t names a key in locales/*.json, data-t-title sets title and aria-label -->
+<body class="loading">
+<header>
+  <img src="icon.svg" alt="" width="30" height="30">
+  <h1>PlotPi</h1>
+  <span id="state" class="chip" role="status"></span>
+  <span class="grow"></span>
+  <label id="motors-label"><span data-t="motors"></span><input id="motors" type="checkbox"></label>
+  <button id="stop" class="danger" data-t="stop"></button>
+  <button id="more" class="round" data-t-title="more" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></svg></button>
+  <div id="menu" role="menu" hidden>
+    <button id="saxi" role="menuitem"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span data-t="saxi.switch"></span></button>
+    <button id="reboot" role="menuitem"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg><span data-t="system.menu_reboot"></span></button>
+    <button id="poweroff" role="menuitem"><svg viewBox="0 0 24 24"><path d="M12 3v8M7 6.300a8 8 0 1 0 10 0"/></svg><span data-t="system.menu_poweroff"></span></button>
+  </div>
+</header>
+
+<nav id="rail" data-t-aria="steps">
+  <button data-tab="drawing"><svg viewBox="0 0 24 24"><path d="M4 5.500A1.500 1.500 0 0 1 5.500 4h13A1.500 1.500 0 0 1 20 5.500v13a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500zM4 16l4.500-4.500 4 4L15 13l5 4.500M15.500 8.500h.01"/></svg><span data-t="tab.drawing"></span></button>
+  <button data-tab="paper"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span data-t="tab.paper"></span></button>
+  <button data-tab="layers"><svg viewBox="0 0 24 24"><path d="M12 4l9 4.500-9 4.500-9-4.500zM3.500 12.500L12 17l8.500-4.500M3.500 16.500L12 21l8.500-4.500"/></svg><span data-t="tab.layers"></span></button>
+  <button data-tab="setup"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span data-t="tab.setup"></span></button>
+  <button data-tab="plot"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14 6.500l3.500 3.500M13 20h7"/></svg><span data-t="tab.plot"></span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg><span data-t="tab.settings"></span></button>
+</nav>
+
+<main id="panel">
+  <section class="tab" id="drawing">
+    <h2 data-t="tab.drawing"></h2>
+    <label id="drop"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span><b data-t="drawing.choose"></b><br><span class="drop-hint" data-t="drawing.or_drop"></span></span><input id="file" type="file" accept=".svg,image/svg+xml" multiple></label>
+    <div id="up" hidden><progress max="100" value="0"></progress></div>
+    <ul id="files"></ul>
+    <p id="no-files" class="empty" data-t="drawing.none" hidden></p>
+  </section>
+
+  <section class="tab" id="paper">
+    <h2 data-t="tab.paper"></h2>
+    <h3 data-t="paper.format"></h3>
+    <div id="formats"></div>
+    <div class="group" id="own" hidden>
+      <label><span data-t="paper.width"></span><span class="u"><input data-p="0" type="number" min="20" max="1000" step="any"><i>mm</i></span></label>
+      <label><span data-t="paper.height"></span><span class="u"><input data-p="1" type="number" min="20" max="1000" step="any"><i>mm</i></span></label>
+    </div>
+    <div class="seg" data-seg="orient" data-t-aria="paper.orientation"><button data-v="auto" data-t="paper.auto"></button><button data-v="portrait" data-t="paper.portrait"></button><button data-v="landscape" data-t="paper.landscape"></button></div>
+    <div class="card lay"><b data-t="paper.in_machine"></b><div class="sheet"></div><p class="sheet-text"></p></div>
+    <h3 data-t="paper.picture"></h3>
+    <div class="group">
+      <label><span data-t="paper.margin"></span><span class="u"><input data-s="margin" type="range" min="0" max="120" step="1" data-t-aria="paper.margin"><input data-s="margin" type="number" min="0" max="200" step="0.5"><i>mm</i></span></label>
+      <div class="cell"><div class="seg" data-seg="fit" data-t-aria="paper.size"><button data-v="true" data-t="paper.fit"></button><button data-v="false" data-t="paper.own_size"></button></div></div>
+      <label class="nofit"><span data-t="paper.scale"></span><span class="u"><input data-s="scale" type="number" min="1" max="2000" step="1"><i>%</i></span></label>
+      <label class="nofit"><span data-t="paper.center"></span><input data-s="center" type="checkbox"></label>
+      <label><span data-t="paper.right"></span><span class="u"><input data-s="dx" type="number" step="0.5"><i>mm</i></span></label>
+      <label><span data-t="paper.down"></span><span class="u"><input data-s="dy" type="number" step="0.5"><i>mm</i></span></label>
+      <div class="cell"><span data-t="paper.rotate"></span><div class="seg" data-seg="rotate" data-t-aria="paper.rotate"><button data-v="0">0°</button><button data-v="90">90°</button><button data-v="180">180°</button><button data-v="270">270°</button></div></div>
+      <label><span data-t="paper.clip"></span><input data-s="clip" type="checkbox"></label>
+    </div>
+    <h3 data-t="paper.lines"></h3>
+    <div class="group">
+      <label><span data-t="paper.sort"></span><input data-s="sort" type="checkbox"></label>
+      <label><span data-t="paper.join"></span><span class="u"><input data-s="join" type="number" min="0" max="5" step="0.05"><i>mm</i></span></label>
+      <label><span data-t="paper.min_length"></span><span class="u"><input data-s="minLen" type="number" min="0" max="50" step="0.1"><i>mm</i></span></label>
+    </div>
+    <p class="hint" data-t="paper.lines_hint"></p>
+  </section>
+
+  <section class="tab" id="layers">
+    <h2 data-t="tab.layers"></h2>
+    <p class="lead" data-t="layers.lead"></p>
+    <ul id="layer-list"></ul>
+    <p id="no-layers" class="empty"></p>
+    <button id="lasso" class="wide" hidden><svg viewBox="0 0 24 24"><path d="M12 5c5 0 8.500 2.200 8.500 5.200S17 15.500 12 15.500 3.500 13.200 3.500 10.200 7 5 12 5zM7.500 14.500c-1.500 1.500-.5 3.500 1.500 3.500s2 2-.5 3" stroke-dasharray="3.500 2.800"/></svg><span data-t="layers.circle"></span></button>
+    <p id="lasso-hint" class="hint" data-t="layers.circle_hint" hidden></p>
+    <p id="passes-hint" class="hint" data-t="layers.passes_hint" hidden></p>
+    <h3 data-t="layers.mode"></h3>
+    <div class="group list" data-seg="layerMode">
+      <button data-v="auto"><span><span data-t="layers.mode_auto"></span><small data-t="layers.mode_auto_more"></small></span></button>
+      <button data-v="group"><span><span data-t="layers.mode_group"></span><small data-count="group"></small></span></button>
+      <button data-v="color"><span><span data-t="layers.mode_color"></span><small data-count="color"></small></span></button>
+      <button data-v="one"><span><span data-t="layers.mode_one"></span><small data-t="layers.mode_one_more"></small></span></button>
+    </div>
+  </section>
+
+  <section class="tab" id="setup">
+    <h2 data-t="tab.setup"></h2>
+    <div class="card" id="home">
+      <div class="ttl"><b data-t="setup.home"></b><span class="tag" id="home-tag"></span></div>
+      <p data-t="setup.home_how"></p>
+      <div class="row"><button data-cmd="motorsOff" class="mv" id="home-off" data-t="motors_off"></button><button data-cmd="home" class="mv primary"></button></div>
+    </div>
+    <div class="card"><b data-t="setup.load_paper"></b><div class="sheet"></div><p class="sheet-text"></p>
+      <button id="frame" class="hm wide" data-t="setup.outline"></button></div>
+    <h3 data-t="setup.pen"></h3>
+    <div class="group">
+      <label><span data-t="setup.active_pen"></span><select id="pen"></select></label>
+      <div class="heights"></div>
+      <details><summary data-t="setup.pen_more"></summary>
+        <label><span data-t="setup.pen_name"></span><input id="pen-name" type="text" maxlength="40"></label>
+        <label><span data-t="setup.pen_speed"></span><span class="u"><input id="pen-feed" type="number" min="20" max="100" step="5"><i>%</i></span></label>
+        <div class="row in"><button id="pen-add" data-t="setup.new_pen"></button><button id="pen-delete" data-t="delete"></button></div>
+      </details>
+    </div>
+    <h3 data-t="setup.by_hand"></h3>
+    <div class="group"><div class="jogpad"></div>
+      <details><summary data-t="setup.zero"></summary>
+        <p class="hint in" data-t="setup.zero_how"></p>
+        <div class="row in"><button id="zero-corner" class="hm primary" data-t="setup.zero_here"></button><button data-cmd="goto" data-to="corner" class="hm" data-t="setup.go_paper"></button><button data-cmd="goto" data-to="home" class="hm" data-t="setup.go_home"></button><button data-cmd="resetZero" data-scope="paper" class="mv" data-t="setup.reset_all"></button></div>
+        <p id="zero" class="hint in last"></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="tab" id="plot">
+    <div id="p-idle">
+      <h2 data-t="tab.plot"></h2>
+      <div id="queue"></div>
+      <h3 data-t="plot.speed"></h3>
+      <div class="group">
+        <div class="cell"><div class="seg" id="preset" data-t-aria="plot.speed"><button data-v="0" data-t="plot.careful"></button><button data-v="1" data-t="plot.normal"></button><button data-v="2" data-t="plot.fast"></button></div></div>
+        <details><summary data-t="plot.fine_tuning"></summary>
+          <label><span data-t="plot.draw_speed"></span><span class="u"><input data-s="speed" type="number" min="2" max="150"><i>mm/s</i></span></label>
+          <label><span data-t="plot.draw_accel"></span><span class="u"><input data-s="accel" type="number" min="20" max="1500" step="10"><i>mm/s²</i></span></label>
+          <label><span data-t="plot.travel_speed"></span><span class="u"><input data-s="travelSpeed" type="number" min="10" max="200"><i>mm/s</i></span></label>
+          <label><span data-t="plot.travel_accel"></span><span class="u"><input data-s="travelAccel" type="number" min="50" max="2000" step="10"><i>mm/s²</i></span></label>
+          <label><span data-t="plot.lift_time"></span><span class="u"><input data-s="liftMs" type="number" min="30" max="2000" step="10"><i>ms</i></span></label>
+          <label><span data-t="plot.drop_time"></span><span class="u"><input data-s="dropMs" type="number" min="30" max="2000" step="10"><i>ms</i></span></label>
+        </details>
+      </div>
+      <p class="hint" data-t="plot.drop_hint"></p>
+      <h3 data-t="plot.afterwards"></h3>
+      <div class="group"><label><span data-t="plot.switch_off"></span><input id="off-after" type="checkbox"></label></div>
+      <p class="hint" data-t="plot.switch_off_hint"></p>
+    </div>
+    <div id="p-live" hidden>
+      <h2 id="live-title"></h2>
+      <div id="big"><b id="live-pct"></b><progress id="live-bar" max="100"></progress><div id="live-facts"></div></div>
+      <ul id="live-steps"></ul>
+      <h3 data-t="plot.speed"></h3>
+      <div class="group"><label><span data-t="live.now"></span><span class="u wide-range"><input id="feed" type="range" min="20" max="100" step="5"><output id="feed-n"></output></span></label></div>
+      <p class="hint" data-t="live.hint"></p>
+      <div id="live-pause" hidden><h3 data-t="live.in_pause"></h3><p class="lead" data-t="live.in_pause_more"></p>
+      <div class="group"><div class="heights"></div></div></div>
+    </div>
+    <div id="p-swap" hidden>
+      <button id="swap-back" class="link"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-t="tab.plot"></span></button>
+      <h2 id="swap-title"></h2>
+      <p class="lead" data-t="swap.lead"></p>
+      <ol class="steps">
+        <li><b data-t="swap.insert"></b><p data-t="swap.insert_how"></p><div class="group flat"><div class="heights"></div></div></li>
+        <li><b data-t="swap.go_zero"></b><p id="go-zero-how"></p><button data-cmd="goto" data-to="zero" class="hm wide" data-t="swap.go_zero"></button></li>
+        <li><b data-t="swap.exact"></b><p data-t="swap.exact_how"></p><div class="group flat"><div class="jogpad"></div></div></li>
+        <li><b data-t="swap.set"></b><p data-t="swap.set_how"></p><button id="set-zero" class="hm wide" data-t="swap.set"></button></li>
+      </ol>
+      <button id="swap-go" class="primary wide big"></button>
+      <button id="swap-reset" class="link mid"></button>
+    </div>
+  </section>
+
+  <section class="tab" id="settings">
+    <h2 data-t="tab.settings"></h2>
+    <div id="settings-locked" class="todo" hidden><span data-t="settings.locked"></span></div>
+    <h3 data-t="settings.plotter"></h3>
+    <div class="group">
+      <label><span data-t="settings.model"></span><select id="set-model"></select></label>
+      <label><span data-t="settings.pen_lift"></span><select id="set-lift"></select></label>
+    </div>
+    <p id="model-hint" class="hint"></p>
+    <p class="hint" data-t="settings.pen_lift_hint"></p>
+    <h3 data-t="settings.page"></h3>
+    <div class="group"><label><span data-t="settings.language"></span><select id="set-language"></select></label></div>
+    <h3 data-t="settings.motors"></h3>
+    <div class="group"><label><span data-t="settings.idle_off"></span><select id="set-idle"></select></label></div>
+    <p class="hint" data-t="settings.idle_hint"></p>
+    <h3 data-t="settings.about"></h3>
+    <div class="group" id="about"></div>
+  </section>
+  <button id="next-step" class="wide"></button>
+</main>
+
+<section id="stage">
+  <canvas id="cv"></canvas>
+  <div id="info"></div>
+  <div id="top">
+    <div id="banner" role="status" hidden></div>
+    <div id="lasso-bar" hidden><span data-t="layers.circle_now"></span><button id="lasso-end" data-t="cancel"></button></div>
+    <div id="busy" hidden><span></span><progress max="100"></progress></div>
+    <div id="warn" hidden></div>
+  </div>
+  <div id="zoom">
+    <button data-z="1.3" data-t-title="canvas.zoom_in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button data-z="0.77" data-t-title="canvas.zoom_out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button data-z="0" data-t-title="canvas.whole"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+  </div>
+  <div id="dock">
+    <div id="sim">
+      <button id="play" class="round"></button>
+      <input id="time" type="range" min="0" max="1000" value="1000" data-t-aria="sim.time">
+      <output id="clock"></output>
+      <select id="rate" data-t-aria="sim.speed"><option value="1">1×</option><option value="10">10×</option><option value="60" selected>60×</option><option value="300">300×</option><option value="1500">1500×</option></select>
+      <button id="from" data-t="sim.from_here" hidden></button>
+    </div>
+    <div id="job" hidden>
+      <div id="job-text"><b id="job-name"></b><span id="job-rest"></span></div>
+      <progress id="job-bar" max="100" value="0"></progress>
+      <button id="pause" data-t="live.pause"></button><button id="resume" class="primary" data-t="live.resume" hidden></button><button id="cancel" data-t="live.cancel"></button>
+    </div>
+  </div>
+</section>
+
+<template id="t-jog">
+  <div class="pad">
+    <button data-j="0,-1" class="n mv" data-t-title="jog.back"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button data-j="-1,0" class="w mv" data-t-title="jog.left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <output class="pos c"></output>
+    <button data-j="1,0" class="e mv" data-t-title="jog.right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button data-j="0,1" class="s mv" data-t-title="jog.front"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="seg step"><button data-v="0.1"></button><button data-v="1"></button><button data-v="10"></button><button data-v="50"></button></div>
+  <p class="hint mid keys" data-t="jog.keys"></p>
+</template>
+<template id="t-heights">
+  <label><span data-t="pen.up"></span><span class="u"><input data-h="up" type="range" min="0" max="100" data-t-aria="pen.up"><input data-h="up" type="number" min="0" max="100"><i>%</i></span></label>
+  <label><span data-t="pen.down"></span><span class="u"><input data-h="down" type="range" min="0" max="100" data-t-aria="pen.down"><input data-h="down" type="number" min="0" max="100"><i>%</i></span></label>
+  <div class="cell"><div class="seg updown"><button data-down="0" class="mv" data-t="pen.raise"></button><button data-down="1" class="mv" data-t="pen.lower"></button></div></div>
+</template>
+
+<dialog id="dlg"><p></p><div class="row"><button value="no" data-t="cancel"></button><button value="yes" class="primary"></button></div></dialog>
+<dialog id="pick"><p></p><div class="col"></div></dialog>
+<div id="toast" role="alert" hidden></div>
+<script src="core.js"></script>
+<script src="canvas.js"></script>
+<script src="status.js"></script>
+<script src="drawing.js"></script>
+<script src="layers.js"></script>
+<script src="setup.js"></script>
+<script src="plot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
