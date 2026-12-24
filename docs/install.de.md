@@ -61,7 +61,7 @@ Funktioniert der Name nicht (manche Android-Handys und Router), nimm die Adresse
 ## 4. Erster Start
 
 1. Verbinde den AxiDraw per USB mit dem Pi und steck sein Netzteil ein.
-2. Öffne die Seite. Oben links sollte „Bereit“ stehen.
+2. Öffne die Seite. Oben links sollte „Grundstellung fehlt“ stehen. Das ist beim ersten Start richtig: Der Plotter ist verbunden, weiß aber noch nicht, wo er steht. Steht dort „Plotter nicht verbunden“, prüfe das USB-Kabel.
 3. Zeichenknecht fragt nach deinem **Modell**. Wähle es unter **Einstellungen**, davon hängt der Fahrbereich ab.
 4. Weiter geht es mit [dem ersten Plot](manual.de.md#der-erste-plot).
 

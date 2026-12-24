@@ -61,7 +61,7 @@ If the name does not work (some Android phones and routers), use the address wit
 ## 4. First start
 
 1. Connect the AxiDraw to the Pi by USB and plug in its power supply.
-2. Open the page. At the top left it should say "Ready".
+2. Open the page. At the top left it should say "Home position missing". That is right for the first start: the plotter is connected but does not know yet where it is. If it says "Plotter not connected", check the USB cable.
 3. Zeichenknecht asks for your **model**. Choose it under **Settings**, the size of the travel depends on it.
 4. Go on with [the first plot](manual.md#the-first-plot).
 
