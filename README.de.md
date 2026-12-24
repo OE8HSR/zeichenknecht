@@ -49,8 +49,6 @@ Das startet PlotPi mit einem nachgebauten AxiDraw unter <http://localhost:8000> 
 - **Nicht am echten Gerät getestet:** alle anderen Modelle und der bürstenlose Stiftheber. Ihre Fahrbereiche stammen aus den Angaben des Herstellers und sind mit einem nachgebauten Plotter getestet. Bitte mit Schmierpapier und ohne Stift beginnen, wie in der [Anleitung](docs/manual.de.md#der-erste-plot) beschrieben.
 - Der Plotter hat keine Endschalter. Er weiß nur, wo er steht, weil du den Wagen zuerst in die Ecke schiebst.
 
-PlotPi ist ein unabhängiges Projekt. Es wird vom Hersteller des AxiDraw weder gemacht noch geprüft oder unterstützt. AxiDraw ist eine Marke ihres Inhabers. Die Nutzung erfolgt auf eigene Gefahr.
-
 ## Aufbau
 
 ![Aufbau](docs/images/de/architecture.svg)
@@ -82,6 +80,14 @@ Die Tests plotten auf einer nachgebauten Steuerplatine und vergleichen das Ergeb
 ## Andere Programme
 
 [saxi](https://github.com/nornagon/saxi) ist ein weiterer guter Weg, einen AxiDraw vom Browser aus zu steuern. Ist es installiert, kann PlotPi ihm den Plotter über das Menü übergeben, siehe [Installation](docs/install.de.md#saxi-als-zweites-programm).
+
+## Hinweise
+
+- **Mit KI geschrieben.** Programm, Tests und Anleitungen wurden mit einer KI geschrieben (Claude von Anthropic). Es kann Fehler geben, die noch niemand bemerkt hat.
+- **Auf eigene Gefahr.** Es gibt keine Garantie und keine Haftung, zum Beispiel für Schäden an Plotter, Stiften, Papier oder anderen Dingen. Die Einzelheiten stehen in der [Lizenz](LICENSE).
+- **In der Nähe bleiben.** Lass den Plotter nicht unbeaufsichtigt laufen und halte Finger, Haare und Kabel vom bewegten Arm fern. Im Notfall den Stecker des Plotters ziehen.
+- **Nicht vom Hersteller.** PlotPi ist ein unabhängiges, privates Projekt. Es wird vom Hersteller des AxiDraw weder gemacht noch geprüft oder unterstützt. AxiDraw ist eine Marke ihres Inhabers. Bitte wende dich bei Problemen mit PlotPi nicht an den Hersteller.
+- **Kein Anspruch auf Hilfe.** Das ist ein Hobbyprojekt. Fehlermeldungen sind unter Issues willkommen, aber es gibt vielleicht nicht immer eine Antwort oder eine Lösung.
 
 ## Lizenz
 

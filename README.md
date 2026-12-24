@@ -49,8 +49,6 @@ This starts PlotPi with a simulated AxiDraw at <http://localhost:8000> and loads
 - **Not tested on real hardware:** all other models and the brushless pen lift. Their travel comes from the manufacturer's data and is tested with a simulated plotter. Please start with scrap paper and without a pen, as described in the [manual](docs/manual.md#the-first-plot).
 - The plotter has no limit switches. It only knows where it is because you push the carriage into the corner first.
 
-PlotPi is an independent project. It is not made, checked or supported by the manufacturer of the AxiDraw. AxiDraw is a trademark of its owner. You use PlotPi at your own risk.
-
 ## How it is built
 
 ![Structure](docs/images/en/architecture.svg)
@@ -82,6 +80,14 @@ The tests plot on a simulated controller board and compare the result with the S
 ## Other programs
 
 [saxi](https://github.com/nornagon/saxi) is another good way to run an AxiDraw from the browser. If it is installed, PlotPi can hand the plotter over to it from the menu, see [installation](docs/install.md#saxi-as-a-second-program).
+
+## Notes
+
+- **Written with AI.** The program, the tests and the instructions were written with an AI (Claude by Anthropic). There may be mistakes that nobody has noticed yet.
+- **At your own risk.** There is no warranty and no liability, for example for damage to the plotter, pens, paper or other things. The details are in the [license](LICENSE).
+- **Stay close by.** Do not leave the plotter running unattended, and keep fingers, hair and cables away from the moving arm. In an emergency, pull the plug of the plotter.
+- **Not from the manufacturer.** PlotPi is an independent private project. It is not made, checked or supported by the manufacturer of the AxiDraw. AxiDraw is a trademark of its owner. If you have trouble with PlotPi, please do not contact the manufacturer.
+- **No promise of support.** This is a hobby project. Error reports are welcome under Issues, but there may not always be an answer or a fix.
 
 ## License
 
