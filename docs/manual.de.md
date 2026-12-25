@@ -46,6 +46,8 @@ Wähle das Format. Du siehst nur Formate, die in dein Modell passen. Das Bild ze
 
 **Passt das Blatt nur quer, zum Beispiel A3 hoch in einen A3-Plotter, kommt die Oberkante nach links.** Auch das zeigt das Bild, Zeichenknecht dreht die Zeichnung von selbst.
 
+**Mit „Blatt drehen“ legst du das Blatt so ein, wie du willst.** Jeder Druck dreht Blatt und Zeichnung zusammen weiter, die Zeichnung bleibt gleich groß. Der Pfeil im Bild zeigt, wohin ihre Oberkante kommt. Ein Blatt, das nur in einer Richtung in den Plotter passt, lässt sich nur umdrehen. Den Knopf gibt es auch neben der Zeichnung und unter „Einrichten“.
+
 Darunter stellst du Rand, Größe, Lage und Drehung ein. „Wege sortieren“ spart Leerfahrten, „Lücken verbinden“ spart Stifthübe.
 
 ## Ebenen

@@ -46,6 +46,8 @@ Choose the format. You only see formats that fit into your model. The picture sh
 
 **If the paper only fits sideways, for example A3 portrait in an A3 plotter, the top edge goes to the left.** The picture shows that too, Zeichenknecht rotates the drawing by itself.
 
+**With "Turn paper" you put the paper in the way you like.** Each press turns the paper and the drawing together, the drawing keeps its size. The arrow in the picture shows where its top edge goes. Paper that fits into the plotter in one direction only can just be turned around. The button is also next to the drawing and under "Set up".
+
 Below you set the margin, size, position and rotation. "Sort paths" saves travel, "Join gaps" saves pen lifts.
 
 ## Layers

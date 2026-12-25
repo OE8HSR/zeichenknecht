@@ -3,10 +3,15 @@
 /* "base" holds the pale lines that are still to come, "ink" the finished ones, "cv" shows both */
 const cv = $("#cv"), cx = cv.getContext("2d"), base = document.createElement("canvas"), ink = document.createElement("canvas");
 
+/* How many quarter turns clockwise the drawing is rotated on the paper, 0 to 3 */
+const quarters = (s) => (Math.round(s.rotate / 90) % 4 + 4) % 4;
+
 /* Size of the paper as it is shown: [width, height] */
 function paper() {
   const s = S.cur.settings, m = S.cur.meta, [short, long] = [...s.paper].sort((a, b) => a - b);
-  const wide = s.orient === "landscape" || s.orient === "auto" && m && m.settings.paper[0] > m.settings.paper[1];
+  /* "auto" follows the drawing. While a turned one is still being computed, the paper is turned already */
+  const odd = m && (quarters(s) - quarters(m.settings)) % 2 !== 0;
+  const wide = s.orient === "landscape" || s.orient === "auto" && m && m.settings.paper[0] > m.settings.paper[1] !== odd;
   return wide ? [long, short] : [short, long];
 }
 
@@ -196,7 +201,8 @@ function paint(full) {
   }
   const wideWindow = cv.clientWidth > 560, meta = S.cur.meta, info = [t("canvas.paper", { width: w, height: h })];
   if (meta && wideWindow) info.push(t("canvas.scale", { percent: Math.round(meta.scale) }));
-  if (meta && meta.turned) info.push(t(wideWindow ? "canvas.turned" : "canvas.turned_short"));
+  if (meta && meta.turned && wideWindow) info.push(t("canvas.turned"));
+  if (meta && topSide()) info.push(t(SIDES[topSide()][2]));
   $("#info").textContent = info.join(", ");
 }
 

@@ -90,6 +90,7 @@ function showHeader(s, j) {
   $("#state").textContent = text;
   $("#state").className = "chip " + color;
   $("#motors").checked = !!s.motors;
+  $$(".turn").forEach((b) => b.disabled = !!j);
   $("#motors").disabled = $("#stop").disabled = !s.connected;
   $("#saxi").hidden = !S.config.saxi;
   $("#saxi").disabled = !!j || saxi || S.off;

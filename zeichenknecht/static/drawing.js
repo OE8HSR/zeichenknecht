@@ -215,6 +215,42 @@ function sideways(w, h) {
   return null;
 }
 
+const liesSideways = (w, h) => sideways(w, h) ?? h > S.machine[1];
+
+/* Where the top edge of the drawing lies in the plotter: 0 back, 1 right, 2 front, 3 left */
+const SIDES = [
+  ["sheet.top_back", "sheet.picture_back", "canvas.top_back"],
+  ["sheet.top_right", "sheet.picture_right", "canvas.top_right"],
+  ["sheet.top_front", "sheet.picture_front", "canvas.top_front"],
+  ["sheet.top_left", "sheet.picture_left", "canvas.top_left"],
+];
+const topSide = () => S.cur ? (quarters(S.cur.settings) + (liesSideways(...paper()) ? 3 : 0)) % 4 : 0;
+
+/* Turn the paper together with the drawing by a quarter, so that the picture stays at its place on the paper */
+function quarterTurn(s) {
+  const [, h] = paper(), odd = quarters(s) % 2, page = S.cur.meta && S.cur.meta.page;
+  const free = !s.fit && !s.center && page ? h - page[odd ? 0 : 1] * s.scale / 100 : 0;
+  [s.dx, s.dy] = [+(free - s.dy).toFixed(3), s.dx];
+  s.rotate = (quarters(s) + 1) % 4 * 90;
+  if (s.orient !== "auto") s.orient = s.orient === "portrait" ? "landscape" : "portrait";
+}
+
+/* Next way to put the paper in. Paper that fits only one way has two of them, all other paper has four */
+const turnPaper = run(async () => {
+  if (!S.cur) return needFile();
+  const { id, progress } = S.cur, begun = Object.keys(progress || {}).length > 0;
+  if (begun && usable().some((l) => !(progress[l.id] || {}).done) && !await ask(t("paper.ask_turn"), t("paper.turn"))) return;
+  /* the paper is put in again: nothing is drawn on it, and an old correction of the zero point would be wrong */
+  if (begun || (S.st.sheets || {})[id]) await api(`files/${id}/progress`, "DELETE");
+  if (!S.cur || S.cur.id !== id) return;
+  S.cur.progress = {};
+  const before = topSide();
+  do quarterTurn(S.cur.settings); while (topSide() === before);
+  S.view = null;
+  changed();
+});
+$$(".turn").forEach((b) => b.onclick = turnPaper);
+
 let formats = [];
 function buildFormats() {
   formats = FORMATS.filter(([, w, h]) => sideways(w, h) !== null);
@@ -288,6 +324,8 @@ function changed() {
   showSettings();
   draw(true);
   clearTimeout(saveTimer);
+  clearTimeout(waitTimer);
+  loadNo++; // an answer that is still on its way has the old settings
   const id = S.cur.id, s = S.cur.settings;
   saveTimer = setTimeout(
     run(async () => {
@@ -344,18 +382,17 @@ $$("#preset button").forEach((b) =>
 function sheet() {
   const [mw, mh] = S.machine, u = 430 / mw, x = 62, y = 128, depth = mh * u;
   const [w, h] = S.cur ? paper() : (S.config ? S.config.models[S.config.config.model || "v3"].paper : [297, 420]);
-  const turned = sideways(w, h) ?? h > mh,
-    a = Math.min(turned ? h : w, mw * 1.03) * u,
-    b = Math.min(turned ? w : h, mh * 1.03) * u;
+  const turned = liesSideways(w, h), side = topSide();
+  const a = Math.min(turned ? h : w, mw * 1.03) * u, b = Math.min(turned ? w : h, mh * 1.03) * u;
   const image = S.cur && S.cur.meta && !S.cur.stale
     ? `<image href="/api/files/${S.cur.id}/plans/${S.cur.plan}/thumb.png" width="${w * u}" height="${
       h * u
     }" preserveAspectRatio="none" transform="${turned ? `matrix(0 -1 1 0 ${x} ${y + w * u})` : `translate(${x} ${y})`}"/>`
     : "";
-  const outline = (d) => `<path d="${d}" stroke="#fff" stroke-width="9"/><path d="${d}" stroke="var(--blue)" stroke-width="4"/>`;
-  const arrow = turned
-    ? outline(`M${x + 64} ${y + b / 2}H${x + 16}M${x + 28} ${y + b / 2 - 11}l-12 11 12 11`)
-    : outline(`M${x + a / 2} ${y + 64}V${y + 16}M${x + a / 2 - 11} ${y + 28}l11-12 11 12`);
+  /* the arrow points to the edge of the paper where the top of the drawing is */
+  const edge = [[a / 2, 0], [a, b / 2], [a / 2, b], [0, b / 2]][side], tip = "M0 64V16M-11 28l11-12 11 12";
+  const arrow = `<g transform="translate(${x + edge[0]} ${y + edge[1]}) rotate(${side * 90})">
+    <path d="${tip}" stroke="#fff" stroke-width="9"/><path d="${tip}" stroke="var(--blue)" stroke-width="4"/></g>`;
   const motor = (cx) =>
     `<rect class="ax" x="${cx - 27}" y="38" width="54" height="54" rx="9"/><circle class="ax2" cx="${cx}" cy="65" r="14"/>`;
   const machine = `<rect class="ax" x="36" y="46" width="488" height="38" rx="6"/><path class="slot" d="M66 58H494M66 72H494"/>${
@@ -366,12 +403,12 @@ function sheet() {
   }" y="36" width="54" height="58" rx="8"/>
     <rect class="ax" x="${x - 13}" y="98" width="60" height="22" rx="6"/><circle class="pen" cx="${x}" cy="${y}" r="9"/>`;
   const picture = `<svg viewBox="0 0 560 ${y + depth + 41}" role="img" aria-label="${
-    t(turned ? "sheet.picture_left" : "sheet.picture_back")
+    t(SIDES[side][1])
   }">
     <rect x="${x}" y="${y}" width="430" height="${depth}" rx="6" stroke="var(--faint)" stroke-dasharray="6 6"/>
     <rect x="${x}" y="${y}" width="${a}" height="${b}" rx="3" fill="#fff"/>${image}
     <rect x="${x}" y="${y}" width="${a}" height="${b}" rx="3" stroke="var(--blue)" stroke-width="2.5"/>${arrow}${machine}
     <text x="280" y="26">${t("sheet.back")}</text><text x="280" y="${y + depth + 30}">${t("sheet.front")}</text></svg>`;
   $$(".sheet").forEach((e) => e.innerHTML = picture);
-  $$(".sheet-text").forEach((e) => e.textContent = t(turned ? "sheet.top_left" : "sheet.top_back") + " " + t("sheet.corner"));
+  $$(".sheet-text").forEach((e) => e.textContent = t(SIDES[side][0]) + " " + t("sheet.corner"));
 }

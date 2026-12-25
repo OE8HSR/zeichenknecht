@@ -53,7 +53,8 @@
       <label><span data-t="paper.height"></span><span class="u"><input data-p="1" type="number" min="20" max="1000" step="any"><i>mm</i></span></label>
     </div>
     <div class="seg" data-seg="orient" data-t-aria="paper.orientation"><button data-v="auto" data-t="paper.auto"></button><button data-v="portrait" data-t="paper.portrait"></button><button data-v="landscape" data-t="paper.landscape"></button></div>
-    <div class="card lay"><b data-t="paper.in_machine"></b><div class="sheet"></div><p class="sheet-text"></p></div>
+    <div class="card lay"><b data-t="paper.in_machine"></b><div class="sheet"></div><p class="sheet-text"></p>
+      <button class="wide turn"><svg viewBox="0 0 24 24"><path d="M19 12.500a7 7 0 1 1-2.300-5.200M19.500 3.500v4.500H15"/></svg><span data-t="paper.turn"></span></button></div>
     <h3 data-t="paper.picture"></h3>
     <div class="group">
       <label><span data-t="paper.margin"></span><span class="u"><input data-s="margin" type="range" min="0" max="120" step="1" data-t-aria="paper.margin"><input data-s="margin" type="number" min="0" max="200" step="0.5"><i>mm</i></span></label>
@@ -99,6 +100,7 @@
       <div class="row"><button data-cmd="motorsOff" class="mv" id="home-off" data-t="motors_off"></button><button data-cmd="home" class="mv primary"></button></div>
     </div>
     <div class="card"><b data-t="setup.load_paper"></b><div class="sheet"></div><p class="sheet-text"></p>
+      <button class="wide turn"><svg viewBox="0 0 24 24"><path d="M19 12.500a7 7 0 1 1-2.300-5.200M19.500 3.500v4.500H15"/></svg><span data-t="paper.turn"></span></button>
       <button id="frame" class="hm wide" data-t="setup.outline"></button></div>
     <h3 data-t="setup.pen"></h3>
     <div class="group">
@@ -197,6 +199,7 @@
     <div id="warn" hidden></div>
   </div>
   <div id="zoom">
+    <button class="turn" data-t-title="paper.turn"><svg viewBox="0 0 24 24"><path d="M19 12.500a7 7 0 1 1-2.300-5.200M19.500 3.500v4.500H15"/></svg></button>
     <button data-z="1.3" data-t-title="canvas.zoom_in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
     <button data-z="0.77" data-t-title="canvas.zoom_out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
     <button data-z="0" data-t-title="canvas.whole"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>

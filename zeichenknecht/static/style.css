@@ -31,7 +31,7 @@ button.primary{background:var(--blue);color:#fff}
 button.danger{background:var(--red);color:#fff}
 @media(hover:hover){button.danger:hover:not(:disabled){background:var(--red2)}}
 button.round{width:38px;padding:0;flex:none}
-button.wide{width:100%}
+button.wide{width:100%}.turn.wide{margin-top:10px}.turn.wide+.wide{margin-top:8px}
 button.big{min-height:48px;font-size:16px;font-weight:600}
 button.link{background:none;color:var(--blue);padding:4px 6px;min-height:32px}
 @media(hover:hover){button.link:hover:not(:disabled){background:none;text-decoration:underline}}
