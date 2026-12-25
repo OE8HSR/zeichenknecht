@@ -19,7 +19,7 @@ function groups() {
     g.part = g.open.find(begun);
     if (g.part) {
       g.open = [g.part, ...g.open.filter((l) => l !== g.part)];
-      const at = secondsAt(g.part, pr[g.part.id].path);
+      const at = secondsAt(g.part, pr[g.part.id]);
       g.pct = Math.min(99, Math.floor((sum(g.ls.filter((l) => !g.open.includes(l))) + at) / g.seconds * 100));
     }
     return g;
@@ -215,7 +215,7 @@ function groupCard(g, gs, isNext, begun, can) {
     const state = p.done
       ? t("live.finished")
       : part
-      ? Math.min(99, Math.floor(secondsAt(l, p.path) / seconds(l) * 100)) + " %"
+      ? Math.min(99, Math.floor(secondsAt(l, p) / seconds(l) * 100)) + " %"
       : dur(seconds(l));
     const only = g.ls.length > 1 ? iconBtn("play", t("plot.only", { name: label(l) }), () => plotGroup(g, [l])) : null;
     if (only) only.disabled = !can;

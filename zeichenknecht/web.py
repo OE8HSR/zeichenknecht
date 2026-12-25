@@ -1,4 +1,5 @@
 """Web server: files, settings, preview. Never talks to the plotter itself."""
+import functools
 import glob
 import hashlib
 import json
@@ -14,6 +15,8 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
+
+import numpy as np
 
 import config
 import planner
@@ -239,6 +242,30 @@ def prune(fid, keep):
         shutil.rmtree(e.path, ignore_errors=True)
 
 
+@functools.lru_cache(maxsize=4)
+def line_shares(plan, layer, line):
+    """How much of a line is drawn after each of its commands: share of the time and share of the length."""
+    off = np.load(os.path.join(plan, f"l{layer}_off.npy"), mmap_mode="r")
+    sl = np.load(os.path.join(plan, f"l{layer}_slices.npy"), mmap_mode="r")[int(off[line]):int(off[line + 1])]
+    both = np.stack((sl[:, 0].astype(float), np.hypot(sl[:, 1].astype(float), sl[:, 2])))
+    both = np.cumsum(both, axis=1)
+    return (both / np.maximum(both[:, -1:], 1e-9)).astype(np.float32)
+
+
+def with_part(fid, plan, layer, p):
+    """Add how far the current line is drawn. A drawing can be one single line that takes an hour."""
+    part = way = 0.0
+    try:
+        if p["slice"] > 0 and p["path"] < p["paths"]:
+            d = os.path.join(FILES, fid, "plans", plan)
+            lines = next(l["paths"] for l in read(os.path.join(d, "meta.json"))["layers"] if l["id"] == int(layer))
+            shares = line_shares(d, int(layer), p["path"] % lines)
+            part, way = (float(x) for x in shares[:, min(p["slice"], shares.shape[1]) - 1])
+    except Exception as e:                      # only for the display, must never disturb a plot
+        print("Progress within the line:", repr(e), file=sys.stderr)
+    return {**p, "part": round(part, 5), "way": round(way, 6)}
+
+
 def detail(fid):
     d = folder(fid)
     s = read(os.path.join(d, "settings.json"), defaults())
@@ -251,7 +278,7 @@ def detail(fid):
     pr = read(os.path.join(DATA, "progress", fid + ".json"), {})
     return {"id": fid, **read(os.path.join(d, "info.json"), {}), "settings": s, "plan": pid, "planner": st,
             "meta": meta, "ui": read(os.path.join(d, "ui.json"), {}),
-            "progress": pr["layers"] if pr.get("plan") == pid else {}}
+            "progress": {l: with_part(fid, pid, l, p) for l, p in pr["layers"].items()} if pr.get("plan") == pid else {}}
 
 
 def listing():
@@ -513,6 +540,9 @@ class Handler(BaseHTTPRequestHandler):
         r = (m, *p[1:])
         if r == ("GET", "status"):
             st = motor("status")
+            j = st.get("job")
+            if j:
+                st["job"] = with_part(j["file"], j["plan"], j["layer"], j)
             return self.send({**st, "ok": True, "system": system(), "saxiPort": SAXI_PORT,
                               "saxi": "off" if st.get("connected") else saxi_state()})
         if r == ("GET", "config"):

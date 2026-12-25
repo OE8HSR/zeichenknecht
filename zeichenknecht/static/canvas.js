@@ -71,7 +71,7 @@ function progress() {
   if (j && j.file === S.cur.id && j.plan === S.shown) {
     return layers.map((l) => {
       const L = S.data[l.id], done = (S.cur.progress[l.id] || {}).done;
-      if (l.id === j.layer) return { l, L, n: j.path < j.paths ? j.path % L.n : L.n };
+      if (l.id === j.layer) return { l, L, n: j.path < j.paths ? j.path % L.n : L.n, part: j.way };
       return { l, L, n: done ? L.n : 0 };
     });
   }
@@ -171,6 +171,7 @@ function paint(full) {
   const cur = S.sim.on && ps.find((p) => p.t !== undefined && p.n < p.L.n);
   if (cur) head = simulatedPen(cur, v, w);
   else if (!S.sim.on && S.st.homed && S.st.pos) {
+    ps.filter((p) => p.part > 0 && p.n < p.L.n).forEach((p) => partOfLine(p, v));
     const [x, y] = onPaper();
     head = S.cur.meta && S.cur.meta.turned ? [w - y, x] : [x, y];
   }
@@ -211,7 +212,7 @@ const fromZero = () => onPaper().map((v, i) => v - zeroPoint().origin[i]);
 
 /* Draw the line the simulation is working on and return where its pen is */
 function simulatedPen(cur, v, w) {
-  const { L, n } = cur, P = L.p, a = L.off[n], b = L.off[n + 1], at = (i) => [P[2 * i], P[2 * i + 1]];
+  const { L, n } = cur, P = L.p, a = L.off[n], at = (i) => [P[2 * i], P[2 * i + 1]];
   if (!cur.head) {
     /* still travelling to the next line */
     const s = n ? at(a - 1) : cur.round ? at(L.off[L.n] - 1) : [S.cur.meta.turned ? w : 0, 0],
@@ -220,6 +221,12 @@ function simulatedPen(cur, v, w) {
     const f = Math.min(1, Math.max(0, (cur.t - t0) / Math.max(.001, L.t[n] - t0)));
     return [s[0] + (e[0] - s[0]) * f, s[1] + (e[1] - s[1]) * f];
   }
+  return partOfLine(cur, v);
+}
+
+/* Draw the beginning of a line that is not finished yet and return where it ends */
+function partOfLine(cur, v) {
+  const { L, n } = cur, P = L.p, a = L.off[n], b = L.off[n + 1], at = (i) => [P[2 * i], P[2 * i + 1]];
   let len = 0;
   for (let i = a + 1; i < b; i++) len += Math.hypot(P[2 * i] - P[2 * i - 2], P[2 * i + 1] - P[2 * i - 1]);
   let rest = len * cur.part, head = at(a);

@@ -49,8 +49,12 @@ function look(l) {
 /* How often the whole layer is drawn. The progress counts its lines through all rounds */
 const passes = (l) => look(l).passes || 1;
 const seconds = (l) => l.seconds * passes(l);
-function secondsAt(l, path) {
-  const L = S.data[l.id], at = L && L.n ? Math.floor(path / L.n) * l.seconds + L.t[path % L.n] : l.seconds * path / l.paths;
+/* part: how much of the current line is drawn already, 0 to 1 */
+function secondsAt(l, { path, part = 0 }) {
+  const L = S.data[l.id], i = L && L.n ? path % L.n : 0;
+  const at = L && L.n
+    ? Math.floor(path / L.n) * l.seconds + L.t[i] + L.w[i] * part
+    : l.seconds * (path + part) / l.paths;
   return Math.min(seconds(l), at);
 }
 const roundText = (round, all) => all > 1 ? t("live.round", { round: Math.min(all, round), all }) : "";

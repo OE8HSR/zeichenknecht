@@ -47,13 +47,13 @@ function jobInfo(j) {
   const mine = S.cur && S.cur.id === j.file && S.cur.plan === j.plan && S.cur.meta;
   const ls = mine ? j.layers.map((i) => mine.layers.find((l) => l.id === i)).filter(Boolean) : [];
   const round = roundText(Math.floor(j.path / j.paths * j.passes + 1e-9) + 1, j.passes);
-  if (!ls.length) return { pct: j.path / j.paths * 100, rest: null, round };
+  if (!ls.length) return { pct: (j.path + (j.part || 0)) / j.paths * 100, rest: null, round };
   let all = 0, done = 0, past = true;
   for (const l of ls) {
     all += seconds(l);
     if (l.id === j.layer) {
       past = false;
-      done += secondsAt(l, j.path);
+      done += secondsAt(l, j);
     } else if (past) done += seconds(l);
   }
   return { pct: Math.min(100, done / all * 100), rest: (all - done) / (S.st.feed || 1), ls, round };
